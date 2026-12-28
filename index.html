@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173b63">
+<title>TDR Hotel Alert</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand">TDR <span>HOTEL ALERT</span></div><p>ディズニーホテルの空室確認をかんたんに</p></header>
+<main>
+  <section class="panel">
+    <h1>空室確認の条件</h1>
+    <form id="searchForm">
+      <label>ホテル
+        <select id="hotel" required>
+          <option value="東京ディズニーランドホテル">東京ディズニーランドホテル</option>
+          <option value="東京ディズニーシー・ホテルミラコスタ">東京ディズニーシー・ホテルミラコスタ</option>
+          <option value="ディズニーアンバサダーホテル">ディズニーアンバサダーホテル</option>
+          <option value="東京ディズニーリゾート・トイ・ストーリーホテル">東京ディズニーリゾート・トイ・ストーリーホテル</option>
+          <option value="東京ディズニーセレブレーションホテル">東京ディズニーセレブレーションホテル</option>
+          <option value="東京ディズニーシー・ファンタジースプリングスホテル">東京ディズニーシー・ファンタジースプリングスホテル</option>
+          <option value="その他・複数ホテル">その他・複数ホテル</option>
+        </select>
+      </label>
+      <div class="grid">
+        <label>チェックイン日<input id="date" type="date" required></label>
+        <label>泊数<input id="nights" type="number" min="1" max="30" value="1" required></label>
+      </div>
+      <div class="grid">
+        <label>大人<input id="adults" type="number" min="1" max="6" value="2" required></label>
+        <label>子ども<input id="children" type="number" min="0" max="6" value="0" required></label>
+      </div>
+      <button class="primary" type="submit">この条件を保存</button>
+    </form>
+    <p class="hint">保存した条件は、このiPhoneのブラウザ内に保存されます。</p>
+  </section>
+  <section class="panel">
+    <div class="section-title"><h2>保存した検索条件</h2><span id="count">0件</span></div>
+    <div id="savedList" class="saved-list"><p class="empty">まだ条件が保存されていません。</p></div>
+  </section>
+  <p class="notice">空室状況は公式予約サイトで手動確認します。このアプリは空室情報を自動取得しません。</p>
+  <a class="official" href="https://reserve.tokyodisneyresort.jp/" target="_blank" rel="noopener">東京ディズニーリゾート公式予約サイトを開く ↗</a>
+</main>
+<footer>個人用チェックリスト · TDR Hotel Alert</footer>
+<script src="app.js"></script>
+</body>
+</html>

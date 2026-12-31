@@ -127,6 +127,7 @@ function load() {
 function save(items) {
   localStorage.setItem(KEY, JSON.stringify(items));
   render();
+  updateCalendarSearch();
 }
 
 function esc(s) {

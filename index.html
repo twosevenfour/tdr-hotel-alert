@@ -46,6 +46,25 @@
     <div class="section-title"><h2>保存した検索条件</h2><span id="count">0件</span></div>
     <div id="savedList" class="saved-list"><p class="empty">まだ条件が保存されていません。</p></div>
   </section>
+  <section class="panel">
+  <h2>空室カレンダー</h2>
+
+  <label>確認する検索条件
+    <select id="calendarSearch">
+      <option value="">検索条件を選択してください</option>
+    </select>
+  </label>
+
+  <div class="calendar-header">
+    <button type="button" id="prevMonth">◀</button>
+    <strong id="calendarMonth"></strong>
+    <button type="button" id="nextMonth">▶</button>
+  </div>
+
+  <div id="availabilityCalendar" class="calendar-grid"></div>
+
+  <p class="hint">日付をタップすると空室数と料金を登録できます。</p>
+</section>
   <p class="notice">空室状況は公式予約サイトで手動確認します。このアプリは空室情報を自動取得しません。</p>
   <a class="official" href="https://reserve.tokyodisneyresort.jp/" target="_blank" rel="noopener">東京ディズニーリゾート公式予約サイトを開く ↗</a>
 </main>

@@ -262,3 +262,204 @@ if ("serviceWorker" in navigator) {
 }
 
 render();
+const AVAILABILITY_KEY = "tdr-hotel-alert-availability-v1";
+
+const calendarSearch = document.getElementById("calendarSearch");
+const calendarMonth = document.getElementById("calendarMonth");
+const calendarGrid = document.getElementById("availabilityCalendar");
+
+let currentMonth = new Date();
+currentMonth.setDate(1);
+
+function loadAvailability() {
+  try {
+    return JSON.parse(localStorage.getItem(AVAILABILITY_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function saveAvailability(data) {
+  localStorage.setItem(AVAILABILITY_KEY, JSON.stringify(data));
+}
+
+function getSearchKey(item) {
+  return [
+    item.hotel,
+    item.roomType,
+    item.date,
+    item.nights,
+    item.adults,
+    item.children
+  ].join("|");
+}
+
+function updateCalendarSearch() {
+  const items = load();
+  const previous = calendarSearch.value;
+
+  calendarSearch.innerHTML =
+    '<option value="">検索条件を選択してください</option>';
+
+  items.forEach((item, index) => {
+    const option = document.createElement("option");
+    option.value = String(index);
+    option.textContent =
+      item.hotel + " ／ " + (item.roomType || "部屋タイプ未設定") +
+      " ／ " + item.date;
+    calendarSearch.appendChild(option);
+  });
+
+  if (items[Number(previous)] && previous !== "") {
+    calendarSearch.value = previous;
+  }
+
+  renderCalendar();
+}
+
+function renderCalendar() {
+  if (!calendarSearch || !calendarMonth || !calendarGrid) return;
+
+  const items = load();
+  const selectedIndex = calendarSearch.value;
+
+  if (selectedIndex === "" || !items[Number(selectedIndex)]) {
+    calendarMonth.textContent = "検索条件を選択してください";
+    calendarGrid.innerHTML = "";
+    return;
+  }
+
+  const item = items[Number(selectedIndex)];
+  const key = getSearchKey(item);
+  const availability = loadAvailability()[key] || {};
+
+  const year = currentMonth.getFullYear();
+  const month = currentMonth.getMonth();
+
+  calendarMonth.textContent =
+    year + "年" + (month + 1) + "月";
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const lastDate = new Date(year, month + 1, 0).getDate();
+
+  const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+
+  let html = weekdays.map(day =>
+    <div class="calendar-weekday">${day}</div>
+  ).join("");
+
+  for (let i = 0; i < firstDay; i++) {
+    html += "<div></div>";
+  }
+
+  for (let day = 1; day <= lastDate; day++) {
+    const date =
+      year + "-" +
+      String(month + 1).padStart(2, "0") + "-" +
+      String(day).padStart(2, "0");
+
+    const record = availability[date];
+    let status = "未登録";
+    let className = "unknown";
+
+    if (record) {
+      if (record.status === "満室") {
+        status = "満室";
+        className = "soldout";
+      } else if (record.status === "未確認") {
+        status = "未確認";
+        className = "unknown";
+      } else {
+        status = record.status;
+        className = "available";
+      }
+    }
+
+    html +=       <button type="button"         class="calendar-day ${className}"         data-date="${date}">         <span class="day-number">${day}</span>         <span class="day-status">${esc(status)}</span>         <span class="day-price">           ${record && record.price ? Number(record.price).toLocaleString() + "円" : ""}         </span>       </button>    ;
+  }
+
+  calendarGrid.innerHTML = html;
+}
+
+calendarSearch.addEventListener("change", () => {
+  renderCalendar();
+});
+
+document.getElementById("prevMonth").addEventListener("click", () => {
+  currentMonth.setMonth(currentMonth.getMonth() - 1);
+  renderCalendar();
+});
+
+document.getElementById("nextMonth").addEventListener("click", () => {
+  currentMonth.setMonth(currentMonth.getMonth() + 1);
+  renderCalendar();
+});
+
+calendarGrid.addEventListener("click", e => {
+  const button = e.target.closest("[data-date]");
+  if (!button) return;
+
+  const items = load();
+  const item = items[Number(calendarSearch.value)];
+  if (!item) return;
+
+  const date = button.dataset.date;
+  const key = getSearchKey(item);
+
+  const allData = loadAvailability();
+  if (!allData[key]) allData[key] = {};
+
+  const current = allData[key][date] || {};
+
+  const status = prompt(
+    "空室状況を入力してください。\n\n" +
+    "0：満室\n" +
+    "1：1室\n" +
+    "2：2室\n" +
+    "3：3室以上\n" +
+    "4：未確認",
+    current.status === "満室" ? "0" :
+    current.status === "1室" ? "1" :
+    current.status === "2室" ? "2" :
+    current.status === "3室以上" ? "3" :
+    current.status === "未確認" ? "4" : ""
+  );
+
+  if (status === null) return;
+
+  const statusMap = {
+    "0": "満室",
+    "1": "1室",
+    "2": "2室",
+    "3": "3室以上",
+    "4": "未確認"
+  };
+
+  if (!Object.prototype.hasOwnProperty.call(statusMap, status)) {
+    alert("0〜4の数字で入力してください。");
+    return;
+  }
+
+  const price = prompt(
+    "料金を入力してください（円）。\n料金が不明なら空欄でOKです。",
+    current.price || ""
+  );
+
+  if (price === null) return;
+
+  if (price !== "" && (!/^\d+$/.test(price) || Number(price) <= 0)) {
+    alert("料金は半角数字で入力してください。");
+    return;
+  }
+
+  allData[key][date] = {
+    status: statusMap[status],
+    price: price === "" ? "" : Number(price)
+  };
+
+  saveAvailability(allData);
+  renderCalendar();
+});
+
+updateCalendarSearch();
+

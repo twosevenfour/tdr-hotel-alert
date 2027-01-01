@@ -346,7 +346,7 @@ function renderCalendar() {
   const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
 
   let html = weekdays.map(day =>
-    <div class="calendar-weekday">${day}</div>
+    `<div class="calendar-weekday">${day}</div>`
   ).join("");
 
   for (let i = 0; i < firstDay; i++) {
@@ -376,8 +376,17 @@ function renderCalendar() {
       }
     }
 
-    html +=       <button type="button"         class="calendar-day ${className}"         data-date="${date}">         <span class="day-number">${day}</span>         <span class="day-status">${esc(status)}</span>         <span class="day-price">           ${record && record.price ? Number(record.price).toLocaleString() + "円" : ""}         </span>       </button>    ;
-  }
+    html += `
+      <button type="button"
+        class="calendar-day ${className}"
+        data-date="${date}">
+        <span class="day-number">${day}</span>
+        <span class="day-status">${esc(status)}</span>
+        <span class="day-price">
+          ${record && record.price ? Number(record.price).toLocaleString() + "円" : ""}
+        </span>
+      </button>
+    `;
 
   calendarGrid.innerHTML = html;
 }

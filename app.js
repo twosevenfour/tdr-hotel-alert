@@ -163,7 +163,7 @@ function updateRoomTypes() {
   });
 
   roomInput.disabled = rooms.length === 0;
-  roomInput.required = rooms.length > 0;
+  roomInput.required = false;
 }
 
 hotelInput.addEventListener("change", updateRoomTypes);

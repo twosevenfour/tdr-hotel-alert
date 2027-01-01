@@ -387,7 +387,7 @@ function renderCalendar() {
         </span>
       </button>
     `;
-
+  }
   calendarGrid.innerHTML = html;
 }
 
